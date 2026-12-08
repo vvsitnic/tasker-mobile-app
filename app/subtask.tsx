@@ -3,7 +3,7 @@ import { useSubtasks } from "@/utils/subtasks";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Button, Text, View } from "react-native";
+import { Button, Platform, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const now = new Date();
@@ -22,6 +22,7 @@ export default function Subtask() {
   const [dueDate, setDueDate] = useState(new Date());
   const [label, setLabel] = useState("");
   const [labelEmpty, setLabelEmpty] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -47,11 +48,21 @@ export default function Subtask() {
         <CustomTextInput label={label} onChangeText={setLabel} />
         <View className="flex flex-row gap-2 items-center">
           <Text className="">Due Date:</Text>
-          <DateTimePicker
+          {Platform.OS == "android" && <>
+            <Text>{dueDate.toLocaleString()}</Text>
+            <Button
+              color="#6750a4"
+              title="date"
+              onPress={() => setShowDatePicker(true)}
+            />
+          </>}
+          {(Platform.OS == "ios" || showDatePicker) && <DateTimePicker
             value={dueDate}
             onValueChange={(event, selectedDate) => {
               setDueDate(selectedDate);
+              setShowDatePicker(false);
             }}
+            onDismiss={() => setShowDatePicker(false)}
             mode="datetime"
             minimumDate={now}
             maximumDate={
@@ -59,7 +70,7 @@ export default function Subtask() {
                 ? new Date(+maxDueDate)
                 : undefined
             }
-          />
+          />}
         </View>
       </View>
       <View className="mt-auto flex flex-row justify-around">
