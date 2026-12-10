@@ -1,5 +1,5 @@
 import { useFonts } from "expo-font";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import "react-native-reanimated";
@@ -7,6 +7,7 @@ import "../global.css";
 
 import { useColorScheme } from "@/components/useColorScheme";
 import { migrateDb } from "@/db/schema";
+import { initTemplates } from "@/utils/templates";
 import { SQLiteProvider } from "expo-sqlite";
 
 export {
@@ -33,6 +34,10 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
+  useEffect(() => {
+    initTemplates();
+  }, []);
+
   if (!loaded) {
     return null;
   }
@@ -44,19 +49,31 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <SQLiteProvider databaseName="app.db" onInit={migrateDb}>
-        <Stack>
-          <Stack.Screen name="subtask" options={{ headerShown: false }} />
-          <Stack.Screen name="tasks/new" options={{ headerShown: false }} />
-          <Stack.Screen
-            name="tasks/[id]/edit"
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: "modal" }} />
-        </Stack>
-      </SQLiteProvider>
-    </ThemeProvider>
+    // <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+    <SQLiteProvider databaseName="app.db" onInit={migrateDb}>
+      <Stack>
+        <Stack.Screen
+          name="subtask"
+          options={{ presentation: "card", headerShown: false }}
+        />
+        <Stack.Screen
+          name="tasks/new"
+          options={{ presentation: "card", headerShown: false }}
+        />
+        <Stack.Screen
+          name="tasks/[id]/edit"
+          options={{ presentation: "card", headerShown: false }}
+        />
+        <Stack.Screen
+          name="index"
+          options={{ presentation: "card", headerShown: false }}
+        />
+        <Stack.Screen
+          name="modal"
+          options={{ presentation: "card", headerShown: false }}
+        />
+      </Stack>
+    </SQLiteProvider>
+    // </ThemeProvider>
   );
 }
