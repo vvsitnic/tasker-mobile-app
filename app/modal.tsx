@@ -1,7 +1,7 @@
 import { getTemplates, Template } from "@/utils/templates";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 export default function ModalScreen() {
   const [templates, setTemplates] = useState<Template[]>([]);
@@ -16,22 +16,23 @@ export default function ModalScreen() {
 
   return (
     <View className="h-full flex items-center justify-center">
-      <ScrollView contentContainerClassName="gap-4">
+      <View className="gap-4">
         {templates.map((t) => (
           <Pressable
             key={t.id}
             onPress={() => {
-              router.dismiss();
               router.push({
                 pathname: "/tasks/new",
                 params: { templateId: t.id },
               });
             }}
+            className="flex items-center justify-center bg-gray-400 rounded-xl"
           >
+            <Text>{t.label}</Text>
             <Text>{t.id}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
     </View>
   );
 }

@@ -165,7 +165,7 @@ export default function NewTask() {
               return;
             }
             await create(label, dueDate.getTime());
-            router.back();
+            router.dismissTo("/");
           }}
         />
       </View>

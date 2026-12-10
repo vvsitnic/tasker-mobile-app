@@ -70,7 +70,7 @@ function RootLayoutNav() {
         />
         <Stack.Screen
           name="modal"
-          options={{ presentation: "modal", headerShown: false }}
+          options={{ presentation: "card", headerShown: false }}
         />
       </Stack>
     </SQLiteProvider>
