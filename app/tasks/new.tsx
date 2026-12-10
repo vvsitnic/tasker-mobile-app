@@ -3,8 +3,9 @@ import TaskListContainer from "@/components/TaskListContainer";
 import TaskListNode from "@/components/TaskListNode";
 import { addTask } from "@/db/tasks";
 import { useSubtasks } from "@/utils/subtasks";
+import { getTemplate, saveTemplate } from "@/utils/templates";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSQLiteContext } from "expo-sqlite";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Platform, Text, View } from "react-native";
@@ -16,17 +17,41 @@ export default function NewTask() {
   const router = useRouter();
   const db = useSQLiteContext();
   const subtasks = useSubtasks((s) => s.subtasks);
+  const addSubtasks = useSubtasks((s) => s.addSubtask);
   const clear = useSubtasks((s) => s.clear);
   const [dueDate, setDueDate] = useState(new Date());
   const [label, setLabel] = useState("");
   const [labelEmpty, setLabelEmpty] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const { templateId } = useLocalSearchParams<{
+    templateId?: string;
+  }>();
 
   useEffect(() => {
     return () => {
       clear();
     };
   }, [clear]);
+
+  useEffect(() => {
+    if (!templateId) return;
+
+    const handleGetTemplate = async () => {
+      const template = await getTemplate(+templateId);
+      if (!template) return;
+
+      const day = new Date();
+      const today = day.setHours(0, 0, 0, 0);
+      setLabel(template.label);
+      setDueDate(new Date(today + template.offsetDate));
+
+      // cahnge to an array handover
+      template.subtasks.forEach((subtask) => {
+        addSubtasks(subtask.label, today + subtask.offsetDate);
+      });
+    };
+    handleGetTemplate();
+  }, [templateId]);
 
   const create = useCallback(
     async (label: string, dueDate: number, parentId?: number) =>
@@ -36,7 +61,7 @@ export default function NewTask() {
 
   return (
     <View
-      className="flex h-screen bg-white"
+      className="flex flex-1 bg-white"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
       <View className="px-3">
@@ -49,23 +74,27 @@ export default function NewTask() {
           <CustomTextInput label={label} onChangeText={setLabel} />
           <View className="flex flex-row gap-2 items-center">
             <Text className="">Due Date:</Text>
-            {Platform.OS == "android" && <>
-              <Text>{dueDate.toLocaleString()}</Text>
-              <Button
-                color="#6750a4"
-                title="date"
-                onPress={() => setShowDatePicker(true)}
+            {Platform.OS == "android" && (
+              <>
+                <Text>{dueDate.toLocaleString()}</Text>
+                <Button
+                  color="#6750a4"
+                  title="date"
+                  onPress={() => setShowDatePicker(true)}
+                />
+              </>
+            )}
+            {(Platform.OS == "ios" || showDatePicker) && (
+              <DateTimePicker
+                value={dueDate}
+                onValueChange={(event, selectedDate) => {
+                  setDueDate(selectedDate);
+                  setShowDatePicker(false);
+                }}
+                onDismiss={() => setShowDatePicker(false)}
+                mode="datetime"
               />
-            </>}
-            {(Platform.OS == "ios" || showDatePicker) && <DateTimePicker
-              value={dueDate}
-              onValueChange={(event, selectedDate) => {
-                setDueDate(selectedDate);
-                setShowDatePicker(false);
-              }}
-              onDismiss={() => setShowDatePicker(false)}
-              mode="datetime"
-            />}
+            )}
           </View>
         </View>
         <View className="flex flex-row justify-between items-center">
@@ -107,6 +136,24 @@ export default function NewTask() {
           title="Back"
           onPress={() => {
             router.back();
+          }}
+        />
+        <Button
+          color="#6750a4"
+          title="Save Template"
+          onPress={async () => {
+            const day = new Date();
+            const today = day.setHours(0, 0, 0, 0);
+            const obj = {
+              label,
+              id: Date.now(),
+              subtasks: subtasks.map((st) => ({
+                label: st.label,
+                offsetDate: st.dueDate - today,
+              })),
+              offsetDate: dueDate.getTime() - today,
+            };
+            await saveTemplate(obj);
           }}
         />
         <Button

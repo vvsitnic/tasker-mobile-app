@@ -28,7 +28,7 @@ export default function TabOneScreen() {
   }, [dbVersion, db, setDailyTasksPercentage]);
 
   return (
-    <View className="flex h-screen bg-white" style={{ paddingTop: insets.top }}>
+    <View className="flex flex-1 bg-white" style={{ paddingTop: insets.top }}>
       <View className="flex justify-center items-center p-3">
         <Text className="text-xl font-semibold">Tasker</Text>
         <Text>Daily Progress: {dailyTasksPercentage}%</Text>
@@ -61,13 +61,26 @@ export default function TabOneScreen() {
           sortIndex={sortIndex}
         />
       </View>
-      <Pressable
-        className="size-14 flex items-center justify-center bg-[#6750a4] rounded-2xl"
+      <View
+        className="flex gap-2"
         style={{ position: "absolute", right: 12, bottom: insets.bottom + 4 }}
-        onPress={() => router.navigate("/tasks/new")}
       >
-        <Text className="text-3xl text-white">+</Text>
-      </Pressable>
+        <Pressable
+          className="size-14 flex items-center justify-center bg-[#6750a4] rounded-2xl"
+          onPress={() => {
+            router.navigate("/modal");
+          }}
+        >
+          <Text className="text-3xl text-white">tmp</Text>
+        </Pressable>
+
+        <Pressable
+          className="size-14 flex items-center justify-center bg-[#6750a4] rounded-2xl"
+          onPress={() => router.navigate("/tasks/new")}
+        >
+          <Text className="text-3xl text-white">+</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

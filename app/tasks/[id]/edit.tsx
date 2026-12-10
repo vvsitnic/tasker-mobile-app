@@ -79,7 +79,7 @@ export default function EditTask() {
 
   return (
     <View
-      className="flex h-screen bg-white"
+      className="flex flex-1 bg-white"
       style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
     >
       <View className="px-3 mb-5">
@@ -91,29 +91,33 @@ export default function EditTask() {
         <CustomTextInput label={label} onChangeText={setLabel} />
         <View className="flex flex-row gap-2 items-center">
           <Text className="">Due Date:</Text>
-          {Platform.OS == "android" && <>
-            <Text>{dueDate.toLocaleString()}</Text>
-            <Button
-              color="#6750a4"
-              title="date"
-              onPress={() => setShowDatePicker(true)}
-            />
-          </>}
+          {Platform.OS == "android" && (
+            <>
+              <Text>{dueDate.toLocaleString()}</Text>
+              <Button
+                color="#6750a4"
+                title="date"
+                onPress={() => setShowDatePicker(true)}
+              />
+            </>
+          )}
 
-          {(Platform.OS == "ios" || showDatePicker) && <DateTimePicker
-            value={dueDate}
-            onValueChange={(_, selectedDate) => {
-              setDueDate(selectedDate);
-              setShowDatePicker(false);
-            }}
-            onDismiss={() => setShowDatePicker(false)}
-            mode="datetime"
-            maximumDate={
-              maxDueDate && now.getTime() <= +maxDueDate
-                ? new Date(+maxDueDate)
-                : undefined
-            }
-          />}
+          {(Platform.OS == "ios" || showDatePicker) && (
+            <DateTimePicker
+              value={dueDate}
+              onValueChange={(_, selectedDate) => {
+                setDueDate(selectedDate);
+                setShowDatePicker(false);
+              }}
+              onDismiss={() => setShowDatePicker(false)}
+              mode="datetime"
+              maximumDate={
+                maxDueDate && now.getTime() <= +maxDueDate
+                  ? new Date(+maxDueDate)
+                  : undefined
+              }
+            />
+          )}
         </View>
       </View>
       {task.id === task.parentId && (

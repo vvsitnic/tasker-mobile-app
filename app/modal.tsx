@@ -1,35 +1,37 @@
-import { StatusBar } from 'expo-status-bar';
-import { Platform, StyleSheet } from 'react-native';
-
-import EditScreenInfo from '@/components/EditScreenInfo';
-import { Text, View } from '@/components/Themed';
+import { getTemplates, Template } from "@/utils/templates";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
 
 export default function ModalScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Modal</Text>
-      <View style={styles.separator} lightColor="#eee" darkColor="rgba(255,255,255,0.1)" />
-      <EditScreenInfo path="app/modal.tsx" />
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const router = useRouter();
 
-      {/* Use a light status bar on iOS to account for the black space above the modal */}
-      <StatusBar style={Platform.OS === 'ios' ? 'light' : 'auto'} />
+  useEffect(() => {
+    (async () => {
+      const templates = await getTemplates();
+      setTemplates(templates);
+    })();
+  }, []);
+
+  return (
+    <View className="h-full flex items-center justify-center">
+      <ScrollView contentContainerClassName="gap-4">
+        {templates.map((t) => (
+          <Pressable
+            key={t.id}
+            onPress={() => {
+              router.dismiss();
+              router.push({
+                pathname: "/tasks/new",
+                params: { templateId: t.id },
+              });
+            }}
+          >
+            <Text>{t.id}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
-});

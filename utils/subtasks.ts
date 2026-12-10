@@ -18,11 +18,15 @@ type State = {
   clear: () => void;
 };
 
+let i = 0; // TEMP
 export const useSubtasks = create<State>((set, get) => ({
   subtasks: [],
   addSubtask: (label, dueDate) =>
     set((s) => ({
-      subtasks: [...s.subtasks, { id: String(Date.now()), label, dueDate }],
+      subtasks: [
+        ...s.subtasks,
+        { id: String(Date.now() + i++), label, dueDate },
+      ],
     })),
   getSubtask: (id) => get().subtasks.find((t) => t.id === id),
   removeSubtask: (id) =>
